@@ -286,7 +286,7 @@ export const termService = {
     async getTerms(schoolId: string) {
       const terms = await prisma.term.findMany({
         where:   { academicYear: { schoolId } },
-        select:  { id: true, period: true, isCurrent: true, academicYear: { select: { label: true } } },
+        select:  { id: true, period: true, isCurrent: true, academicYearId: true, academicYear: { select: { id: true, label: true } } },
         orderBy: [{ academicYear: { startDate: 'desc' } }, { period: 'asc' }],
       });
       return NextResponse.json({ data: terms });

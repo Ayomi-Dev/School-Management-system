@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useState } from 'react';
+import { useForm, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, Receipt, AlertCircle } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
@@ -10,6 +10,7 @@ import { useRecordPaymentMutation } from '@/src/hooks/queries/useFees';
 import type { PaymentMethod, FeeBalance } from '@/src/types/fees';
 import { selectClass } from '../methodbadge';
 import { RecordPaymentFormData, recordPaymentSchema } from '@/src/validators/feePaymentSchema';
+import { getErrorMessage } from '@/src/utils/error';
 
 
 const METHODS: { value: PaymentMethod; label: string }[] = [
@@ -44,6 +45,7 @@ export default function RecordPaymentModal({
   onSuccess,
 }: Props) {
   const mutation = useRecordPaymentMutation(studentId, termId);
+  const [submitError, setSubmitError] = useState('');
 
   const {
     register,
@@ -54,6 +56,8 @@ export default function RecordPaymentModal({
   } = useForm<RecordPaymentFormData>({
     resolver: zodResolver(recordPaymentSchema),
     defaultValues: {
+      studentId,
+      termId,
       paymentDate:   new Date().toISOString().split('T')[0],
       paymentMethod: 'CASH',
     },
@@ -71,11 +75,26 @@ export default function RecordPaymentModal({
     }
   }, [selectedFeeId, balances, setValue]);
 
-  const onSubmit = (data: RecordPaymentFormData) => {
-    mutation.mutate(
-      { ...data, studentId, termId },
-      { onSuccess },
-    );
+  const onSubmit = async (data: RecordPaymentFormData) => {
+    setSubmitError('');
+    try {
+      await mutation.mutateAsync({
+        ...data,
+        feeStructureId: data.feeStructureId || undefined,
+        studentId,
+        termId,
+      });
+      onSuccess();
+    } catch (error) {
+      setSubmitError(getErrorMessage(error));
+    }
+  };
+
+  const onInvalid = (invalidFields: FieldErrors<RecordPaymentFormData>) => {
+    const messages = Object.values(invalidFields)
+      .map((field) => field?.message)
+      .filter((message): message is string => typeof message === 'string' && message.length > 0);
+    setSubmitError(messages.join(' ') || 'Check the payment details and try again.');
   };
 
   const outstandingTotal = balances.reduce((s, b) => s + (b.amountDue - b.amountPaid), 0);
@@ -118,7 +137,7 @@ export default function RecordPaymentModal({
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="p-6 space-y-4">
           {/* Fee structure (optional — payment can be general) */}
           <div>
             <label className="text-xs font-medium text-gray-500 mb-1.5 block">
@@ -142,9 +161,10 @@ export default function RecordPaymentModal({
             <label className="text-xs font-medium text-gray-500 mb-1.5 block">Amount (₦) *</label>
             <Input
               type="number"
+              min="0.01"
               step="0.01"
               placeholder="0.00"
-              {...register('amount', { valueAsNumber: true })}
+              {...register('amount', { setValueAs: (value) => value === '' ? undefined : Number(value) })}
               error={errors.amount?.message}
             />
           </div>
@@ -162,6 +182,7 @@ export default function RecordPaymentModal({
                   <option key={m.value} value={m.value}>{m.label}</option>
                 ))}
               </select>
+              {errors.paymentMethod && <p className="mt-1 text-xs text-red-500">{errors.paymentMethod.message}</p>}
             </div>
           </div>
 
@@ -174,7 +195,10 @@ export default function RecordPaymentModal({
               rows={2}
               className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             />
+            {errors.note && <p className="mt-1 text-xs text-red-500">{errors.note.message}</p>}
           </div>
+
+          {submitError && <p role="alert" aria-live="polite" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</p>}
 
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={mutation.isPending}>

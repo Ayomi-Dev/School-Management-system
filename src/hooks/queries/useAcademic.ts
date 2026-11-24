@@ -117,7 +117,7 @@ export const useCurrentTerm = () => {
   const termPeriod    = currentTerm
     ? `${currentTerm.period} — ${currentTerm.academicYear?.label}`
     : '';
-  const academicYearId = currentTerm?.academicYear?.id ?? '';
+  const academicYearId = currentTerm?.academicYear?.id ?? currentTerm?.academicYearId ?? '';
  
   return {
     ...query,           // isLoading, isError, etc.

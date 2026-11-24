@@ -39,7 +39,7 @@ export const recordPaymentSchema = z.object({
   termId:          z.string().min(1),
   feeStructureId:  z.string().optional(),
   amount:          z.number().positive('Amount must be greater than 0'),
-  paymentDate:     z.string().datetime({ offset: true }).or(z.string().date()),
+  paymentDate:     z.string().min(1, 'Payment date is required.').refine((value) => !Number.isNaN(Date.parse(value)), 'Enter a valid payment date.'),
   paymentMethod:   z.enum(PAYMENT_METHODS),
   note:            z.string().trim().max(500).optional(),
 });
