@@ -231,6 +231,23 @@ export const feeServices = {
     }
  
    return prisma.$transaction(async (tx) => {
+     const balances = await tx.feeBalance.findMany({
+       where: { studentId, feeStructure: { termId } },
+       select: { feeStructureId: true, amountDue: true, amountPaid: true },
+     });
+     const maxPayable = feeStructureId
+       ? (() => {
+           const balance = balances.find((item) => item.feeStructureId === feeStructureId);
+           return balance ? Math.max(0, balance.amountDue - balance.amountPaid) : 0;
+         })()
+       : balances.reduce((total, balance) => total + Math.max(0, balance.amountDue - balance.amountPaid), 0);
+     if (amount > maxPayable) {
+       return NextResponse.json(
+         { error: `Payment amount cannot exceed the outstanding balance of ₦${maxPayable.toLocaleString()}.` },
+         { status: 400 },
+       );
+     }
+
      // 1. Create payment record
      const payment = await tx.feePayment.create({
        data: {

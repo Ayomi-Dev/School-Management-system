@@ -108,6 +108,7 @@ export function createReportCardPdfDocument(data: ReportCardPdfData) {
           <Attendance label="Present" value={data.attendance.present} />
           <Attendance label="Late" value={data.attendance.late} />
           <Attendance label="Absent" value={data.attendance.absent} />
+          <Attendance label="Rate" value={`${data.attendance.rate}%`} />
         </View>
 
         {data.reportCard.teacherRemark && <Remark label="Class teacher's remark" value={data.reportCard.teacherRemark} />}

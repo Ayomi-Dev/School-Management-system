@@ -125,7 +125,7 @@ export const reportCardDownloadService = {
     });
     const classId = enrollment?.classId;
 
-    const [scores, sessions] = await Promise.all([
+    const [scores, attendanceRows] = await Promise.all([
       prisma.score.findMany({
         where: {
           studentId: card.student.id,
@@ -145,20 +145,19 @@ export const reportCardDownloadService = {
         },
         orderBy: { subject: { name: "asc" } },
       }),
-      classId
-        ? prisma.classSession.findMany({
-            where: { classId, termId: card.termId, label: "daily" },
-            select: { id: true },
-          })
-        : Promise.resolve([]),
+      prisma.attendance.findMany({
+        where: {
+          studentId: card.student.id,
+          session: { termId: card.termId },
+        },
+        select: { sessionId: true, status: true },
+      }),
     ]);
 
-    const attendanceRows = sessions.length
-      ? await prisma.attendance.findMany({
-          where: { studentId: card.student.id, sessionId: { in: sessions.map((session) => session.id) } },
-          select: { status: true },
-        })
-      : [];
+    const present = attendanceRows.filter((row) => row.status === "PRESENT").length;
+    const late = attendanceRows.filter((row) => row.status === "LATE").length;
+    const absent = attendanceRows.filter((row) => row.status === "ABSENT").length;
+    const attendanceSessions = new Set(attendanceRows.map((row) => row.sessionId)).size;
 
     return {
       school: {
@@ -197,10 +196,11 @@ export const reportCardDownloadService = {
         gradeRemark: score.gradeRemark,
       })),
       attendance: {
-        sessions: sessions.length,
-        present: attendanceRows.filter((row) => row.status === "PRESENT").length,
-        late: attendanceRows.filter((row) => row.status === "LATE").length,
-        absent: attendanceRows.filter((row) => row.status === "ABSENT").length,
+        sessions: attendanceSessions,
+        present,
+        late,
+        absent,
+        rate: attendanceSessions > 0 ? Math.round(((present + late) / attendanceSessions) * 100) : 0,
       },
     };
   },

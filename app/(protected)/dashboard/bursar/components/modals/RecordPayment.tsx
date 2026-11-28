@@ -64,6 +64,10 @@ export default function RecordPaymentModal({
   });
 
   const selectedFeeId = watch('feeStructureId');
+  const selectedBalance = balances.find((balance) => balance.feeStructureId === selectedFeeId);
+  const maxPayable = selectedFeeId
+    ? Math.max(0, (selectedBalance?.amountDue ?? 0) - (selectedBalance?.amountPaid ?? 0))
+    : balances.reduce((total, balance) => total + Math.max(0, balance.amountDue - balance.amountPaid), 0);
 
   // When a fee structure is selected, pre-fill the amount with what's outstanding
   useEffect(() => {
@@ -77,6 +81,10 @@ export default function RecordPaymentModal({
 
   const onSubmit = async (data: RecordPaymentFormData) => {
     setSubmitError('');
+    if (data.amount > maxPayable) {
+      setSubmitError(`Amount cannot exceed the outstanding balance of ₦${maxPayable.toLocaleString()}.`);
+      return;
+    }
     try {
       await mutation.mutateAsync({
         ...data,
@@ -162,9 +170,13 @@ export default function RecordPaymentModal({
             <Input
               type="number"
               min="0.01"
+              max={maxPayable}
               step="0.01"
               placeholder="0.00"
-              {...register('amount', { setValueAs: (value) => value === '' ? undefined : Number(value) })}
+              {...register('amount', {
+                setValueAs: (value) => value === '' ? undefined : Number(value),
+                validate: (value) => value <= maxPayable || `Amount cannot exceed ₦${maxPayable.toLocaleString()}.`,
+              })}
               error={errors.amount?.message}
             />
           </div>

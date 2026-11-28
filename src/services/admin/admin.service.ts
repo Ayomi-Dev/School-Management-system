@@ -536,11 +536,11 @@ export const adminServices = {
           where: { schoolId },
         }), 
 
-        // Revenue: sum of all paid fees for this school
-        prisma.feeStructure.aggregate({
+        // Revenue: sum of recorded payments for this school
+        prisma.feePayment.aggregate({
           where: {
-            schoolId,
-            status: 'PAID', 
+            status: 'PAID',
+            student: { schoolId },
           },
           _sum: { amount: true },
           _count: { id: true },

@@ -39,7 +39,6 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Key Metrics */}
-      <h2 className="text-xl font-bold text-gray-900 mb-4">Key Metrics</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           href='/dashboard/admin/users?type=STUDENT'
@@ -66,12 +65,11 @@ export default function AdminDashboardPage() {
           trend={{ value: 3, isPositive: true }}
         />
         <MetricCard
-          href='/dashboard/admin/users?type=fees'
+          href='/dashboard/admin/reports/financial?type=fees'
           label="Total Revenue"
-          // value={`$${statsData?.totalRevenue || 0}`}
           value={`${naira(statsData?.totalRevenue) || 0}`}
           icon="💰"
-          color="orange"
+          color="green"
           trend={{ value: 12, isPositive: true }}
         />
         <MetricCard
@@ -89,10 +87,10 @@ export default function AdminDashboardPage() {
         <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
           <QuickAction
-            label="Add User"
+            label="Add Member"
             description="Create new student, teacher or parent"
             icon="➕"
-            href="/dashboard/admin/users?action=create"
+            href="/dashboard/admin/members?action=create"
           />
           <QuickAction
             label="Create Class"
