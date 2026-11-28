@@ -15,7 +15,6 @@ export function AnnouncementFeed() {
   const { data = [], isLoading, isError } = useDashboardAnnouncements();
   const [selected, setSelected] = useState<AnnouncementItem | null>(null);
   if(!data) return null
-  console.log('AnnouncementFeed data:', data);
 
   return (
     <>

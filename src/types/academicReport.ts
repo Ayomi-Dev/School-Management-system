@@ -37,6 +37,35 @@ export interface AcademicReportStudentRow {
   subjectsAttempted: number;
 }
 
+export interface AcademicReportRosterRow extends Omit<AcademicReportStudentRow, 'averageScore'> {
+  averageScore: number | null;
+}
+
+export interface AdminStudentSubjectScore {
+  id: string;
+  name: string;
+  code: string | null;
+  score: {
+    id: string;
+    subjectId: string;
+    caScore: number | null;
+    examScore: number | null;
+    totalScore: number | null;
+    grade: string | null;
+    gradeRemark: string | null;
+    isPublished: boolean;
+  } | null;
+}
+
+export interface AdminStudentScoresResponse {
+  studentId: string;
+  termId: string;
+  classId: string;
+  className: string;
+  assessmentConfig: { caMaxScore: number; examMaxScore: number };
+  subjects: AdminStudentSubjectScore[];
+}
+
 export interface AcademicReportResponse {
   academicYears: AcademicReportYearOption[];
   classes: AcademicReportClassOption[];
@@ -53,4 +82,5 @@ export interface AcademicReportResponse {
   };
   classPerformance: AcademicReportClassRow[];
   studentPerformance: AcademicReportStudentRow[];
+  studentRoster: AcademicReportRosterRow[];
 }

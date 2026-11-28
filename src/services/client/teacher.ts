@@ -48,6 +48,10 @@ export const teacherService = {
         const response = await client.patch(API_ENDPOINTS.SAVE_SCORES(classId, subjectId), payload)
         return response.data
     },
+    setScorePublication: async (classId: string, subjectId: string, studentId: string, action: 'publish' | 'unpublish') => {
+      const response = await client.patch(API_ENDPOINTS.SET_SCORE_PUBLICATION(classId, subjectId), { studentId, action });
+      return response.data as { message: string; data: { id: string; isPublished: boolean } };
+    },
  
     getScoreHistory: async({
       classId,

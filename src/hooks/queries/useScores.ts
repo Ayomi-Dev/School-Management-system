@@ -3,6 +3,7 @@ import { SaveScoresPayload, ScoreHistoryParams } from "@/src/types";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "../useToast";
 import { getErrorMessage } from "@/src/utils/error";
+import { academicReportKeys } from "./useAcademicReport";
 
 export const scoreKeys = {
   all: ['scores'] as const,
@@ -66,6 +67,32 @@ export const useSaveScores = (classId: string, subjectId: string) => {
   });
 };
 
+export const useSetScorePublication = (classId: string, subjectId: string) => {
+  const queryClient = useQueryClient();
+  const { success, error: showError } = useToast();
+  return useMutation({
+    mutationFn: async ({ studentId, action }: { studentId: string; action: 'publish' | 'unpublish' }) => {
+      try{
+        return await teacherService.setScorePublication(classId, subjectId, studentId, action)
+      }
+      catch(error){
+        const message = getErrorMessage(error)
+        showError(message)
+        return null
+      }
+    },
+    onSuccess: async (data) => {
+      if(!data) return;
+      success(data.message);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: scoreKeys.roster(classId, subjectId) }),
+        queryClient.invalidateQueries({ queryKey: scoreKeys.sheet(classId) }),
+        queryClient.invalidateQueries({ queryKey: academicReportKeys.all }),
+      ]);
+    },
+  });
+};
+
 
 export const useScoreHistory = (params: ScoreHistoryParams) => {
   const { error: showError } = useToast();
@@ -105,4 +132,3 @@ export const useScoreSheet = (classId: string) => {
     staleTime: 60 * 1000, // 1 min — sheet is heavy, don't refetch on every focus
   });
 };
- 

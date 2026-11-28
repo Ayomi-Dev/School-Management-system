@@ -39,6 +39,7 @@ export const API_ENDPOINTS = {
   UPDATE_USER_STATUS: (userId: string) => `/api/admin/users/${userId}/status`,
   GET_STUDENT_ACADEMIC_SUMMARY: (id: string) => `/api/admin/students/${id}/academic-summary`,
   ADMIN_ACADEMIC_REPORT: '/api/admin/reports/academic',
+  ADMIN_STUDENT_SCORES: (studentId: string) => `/api/admin/reports/academic/students/${studentId}/scores`,
 
 
   // Classes
@@ -135,6 +136,7 @@ export const API_ENDPOINTS = {
   MARK_ATTENDANCE: (classId: string) => `/api/teachers/class/${classId}/attendance`,
   GET_ATTENDANCE_HISTORY: (classId: string) => `api/teachers/class/${classId}/attendance/history`,
   SAVE_SCORES: (classId: string, subjectId: string) => `/api/teachers/class/${classId}/subjects/${subjectId}/scores`,
+  SET_SCORE_PUBLICATION: (classId: string, subjectId: string) => `/api/teachers/class/${classId}/subjects/${subjectId}/scores/publication`,
   GET_SCORE_HISTORY: (classId: string, subjectId: string) => `/api/teachers/class/${classId}/subjects/${subjectId}/scores/history`,
   GET_SCORE_ROSTER: (classId: string, subjectId: string) => `/api/teachers/class/${classId}/subjects/${subjectId}/scores`,
   GET_MY_SUBJECTS: ( classId: string) => `/api/teachers/class/${classId}/subjects`,

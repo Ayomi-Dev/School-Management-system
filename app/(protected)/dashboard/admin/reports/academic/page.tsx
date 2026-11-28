@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Activity, ArrowLeft, Download, RefreshCw, Users } from 'lucide-react';
+import { Activity, ArrowLeft, Download, RefreshCw, Users, Pencil } from 'lucide-react';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { DataTable } from '@/src/components/ui/DataTable';
 import { useAcademicReport } from '@/src/hooks/queries/useAcademicReport';
-import { AcademicReportClassRow, AcademicReportStudentRow } from '@/src/types/academicReport';
+import { AcademicReportClassRow, AcademicReportRosterRow, AcademicReportStudentRow } from '@/src/types/academicReport';
+import { StudentScoreEditor } from './StudentScoreEditor';
 
 const selectClassName = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
 
@@ -19,6 +20,7 @@ export default function AcademicReportsPage() {
   const [academicYearId, setAcademicYearId] = useState('');
   const [termId, setTermId] = useState('');
   const [classId, setClassId] = useState('');
+  const [studentToEdit, setStudentToEdit] = useState<AcademicReportStudentRow | null>(null);
   const filters = useMemo(() => ({
     ...(academicYearId ? { academicYearId } : {}),
     ...(termId ? { termId } : {}),
@@ -90,7 +92,7 @@ export default function AcademicReportsPage() {
     { key: 'studentNumber' as const, label: 'Student number' },
     { key: 'className' as const, label: 'Class' },
     { key: 'subjectsAttempted' as const, label: 'Subjects assessed' },
-    { key: 'averageScore' as const, label: 'Average score', render: (value: unknown) => <span className="font-semibold text-gray-900">{formatScore(value as number)}</span> },
+    { key: 'averageScore' as const, label: 'Average score', render: (value: unknown) => <span className="font-semibold text-gray-900">{formatScore(value as number | null)}</span> },
   ];
 
   const openClass = (row: AcademicReportClassRow) => setClassId(row.id);
@@ -202,12 +204,13 @@ export default function AcademicReportsPage() {
             <Card>
               <div className="mb-4">
                 <h2 className="text-lg font-bold text-gray-900">{selectedClass?.level ?? 'Class'} student results</h2>
-                <p className="mt-1 text-sm text-gray-500">Students with published scores, ranked by average.</p>
+                <p className="mt-1 text-sm text-gray-500">Enrolled students; score results appear after they are published.</p>
               </div>
-              <DataTable<AcademicReportStudentRow>
-                data={report.studentPerformance}
+              <DataTable<AcademicReportRosterRow>
+                data={report.studentRoster}
                 columns={studentColumns}
-                emptyMessage="No published scores are available for this class and period."
+                emptyMessage="No students are enrolled in this class for the selected year."
+                rowActions={(student) => <Button variant="outline" size="sm" className="inline-flex items-center gap-1.5" disabled={selectedTermValue === 'all' || !selectedTermValue} onClick={() => setStudentToEdit(student)}><Pencil size={14} /> Edit scores</Button>}
               />
             </Card>
           ) : (
@@ -240,6 +243,12 @@ export default function AcademicReportsPage() {
           <p className="text-xs text-gray-500">Reports include published scores only. Unpublished marks are excluded until they are published.</p>
         </>
       ) : null}
+      {studentToEdit && selectedTermValue && selectedTermValue !== 'all' && <StudentScoreEditor
+        studentId={studentToEdit.id}
+        studentName={studentToEdit.studentName}
+        termId={selectedTermValue}
+        onClose={() => setStudentToEdit(null)}
+      />}
     </div>
   );
 }

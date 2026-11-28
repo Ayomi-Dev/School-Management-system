@@ -4,10 +4,11 @@ import { useState, useEffect, useMemo } from 'react';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { Loader } from '@/src/components/ui/Loader';
-import { Save } from 'lucide-react';
+import { Save, Send, Undo2 } from 'lucide-react';
 import {
   useScoreRoster,
   useSaveScores,
+  useSetScorePublication,
 } from '@/src/hooks/queries/useScores';
 import { ScoreField } from '@/src/types';
 
@@ -27,6 +28,7 @@ interface ScoreEntryGridProps {
 export function ScoreEntryGrid({ classId, subjectId, field, label }: ScoreEntryGridProps) {
   const { data, isLoading, error } = useScoreRoster(classId, subjectId);
   const { mutate: save, isPending: isSaving } = useSaveScores(classId, subjectId);
+  const publication = useSetScorePublication(classId, subjectId);
 
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -158,6 +160,7 @@ export function ScoreEntryGrid({ classId, subjectId, field, label }: ScoreEntryG
                 <th className="px-5 py-3 font-semibold w-32">{label} (/{maxScore})</th>
                 <th className="px-5 py-3 font-semibold w-20">Grade</th>
                 <th className="px-5 py-3 font-semibold w-28">Status</th>
+                <th className="px-5 py-3 font-semibold w-36">Score publishing</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -203,6 +206,17 @@ export function ScoreEntryGrid({ classId, subjectId, field, label }: ScoreEntryG
                       <span className="text-xs px-2 py-1 bg-gray-100 text-gray-500 rounded-full font-medium">
                         Draft
                       </span>
+                    )}
+                  </td>
+                  <td className="px-5 py-3">
+                    {entry.isPublished ? (
+                      <Button variant="outline" size="sm" className="inline-flex items-center gap-1.5" disabled={publication.isPending} onClick={() => publication.mutate({ studentId: entry.studentId, action: 'unpublish' })}>
+                        <Undo2 size={13} /> Unpublish
+                      </Button>
+                    ) : (
+                      <Button variant="outline" size="sm" className="inline-flex items-center gap-1.5" disabled={publication.isPending || isSaving || !entry.scoreId || entry.caScore == null || entry.examScore == null || draft[entry.studentId] !== String(entry[field] ?? '')} onClick={() => publication.mutate({ studentId: entry.studentId, action: 'publish' })}>
+                        <Send size={13} /> Publish
+                      </Button>
                     )}
                   </td>
                 </tr>

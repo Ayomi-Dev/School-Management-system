@@ -67,7 +67,7 @@ export const academicReportService = {
         academicYears: [], classes, selectedAcademicYearId: null, selectedTermId: null,
         selectedClassId: null, selectedTermLabel: "No academic year", passThreshold,
         summary: { totalStudents: 0, assessedStudents: 0, averageScore: null, passRate: null },
-        classPerformance: [], studentPerformance: [],
+        classPerformance: [], studentPerformance: [], studentRoster: [],
       };
     }
 
@@ -103,6 +103,7 @@ export const academicReportService = {
         studentId: true,
         classId: true,
         class: { select: { level: true } },
+        student: { select: { firstName: true, lastName: true, studentNumber: true } },
       },
     });
     const enrollmentByStudent = new Map(enrollments.map((enrollment) => [enrollment.studentId, enrollment]));
@@ -173,6 +174,17 @@ export const academicReportService = {
       })
       .sort((a, b) => b.averageScore - a.averageScore || a.studentName.localeCompare(b.studentName));
 
+    const assessedByStudent = new Map(studentPerformance.map((student) => [student.id, student]));
+    const studentRoster = enrollments.map((enrollment) => assessedByStudent.get(enrollment.studentId) ?? ({
+      id: enrollment.studentId,
+      studentName: `${enrollment.student.firstName} ${enrollment.student.lastName}`.trim(),
+      studentNumber: enrollment.student.studentNumber,
+      classId: enrollment.classId,
+      className: enrollment.class.level,
+      averageScore: null,
+      subjectsAttempted: 0,
+    }));
+
     const classPerformance = (selectedClass ? [selectedClass] : classes).map((classItem) => {
       const classEnrollments = enrollments.filter((enrollment) => enrollment.classId === classItem.id);
       const assessedStudents = studentPerformance.filter((student) => student.classId === classItem.id);
@@ -225,6 +237,7 @@ export const academicReportService = {
       },
       classPerformance,
       studentPerformance,
+      studentRoster,
     };
   },
 };

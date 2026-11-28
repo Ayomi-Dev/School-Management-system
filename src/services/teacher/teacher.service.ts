@@ -7,6 +7,7 @@ import { markAttendanceSchema } from "@/src/validators/attendanceSchema";
 import { saveScoresSchema } from "@/src/validators/scoreSchema";
 import { assignClassTeacherSchema, assignSubjectToTeacherSchema } from "@/src/validators/teacherSchema";
 import { NextRequest, NextResponse } from "next/server";
+import z from "zod";
 
 
 export const teacherServices = { 
@@ -988,6 +989,68 @@ export const teacherServices = {
         console.error('[scoreService.saveScores]', error);
         return NextResponse.json({ error: 'Unexpected error.' }, { status: 500 });
       }
+  },
+
+  async setScorePublication(req: NextRequest, teacherId: string, classId: string, subjectId: string) {
+    try {
+      const teacher = await prisma.teacherProfile.findUnique({
+        where: { userId: teacherId },
+        select: { id: true, schoolId: true },
+      });
+      if (!teacher) return NextResponse.json({ error: 'Teacher profile not found.' }, { status: 404 });
+
+      const body = await req.json();
+      const parsed = z.object({ studentId: z.string().min(1), action: z.enum(['publish', 'unpublish']) }).safeParse(body);
+      if (!parsed.success) return NextResponse.json({ error: 'Invalid score publication request.' }, { status: 400 });
+
+      const term = await prisma.term.findFirst({
+        where: { isCurrent: true, academicYear: { schoolId: teacher.schoolId, isCurrent: true } },
+        select: { id: true, academicYearId: true },
+      });
+      if (!term) return NextResponse.json({ error: 'No active term found for this school.' }, { status: 400 });
+
+      const assignment = await prisma.teacherClassAssignment.findFirst({
+        where: { teacherId: teacher.id, classId, academicYearId: term.academicYearId, isClassTeacher: true },
+        select: { id: true },
+      });
+      if (!assignment) {
+        return NextResponse.json({ error: 'Only the class teacher can publish scores for this class.' }, { status: 403 });
+      }
+
+      const enrollment = await prisma.enrollment.findFirst({
+        where: { studentId: parsed.data.studentId, classId, academicYearId: term.academicYearId },
+        select: { id: true },
+      });
+      const subject = await prisma.subject.findFirst({ where: { id: subjectId, classId, schoolId: teacher.schoolId }, select: { id: true } });
+      if (!enrollment || !subject) return NextResponse.json({ error: 'Student or subject is not in this class.' }, { status: 404 });
+
+      const publishedCard = await prisma.reportCard.findUnique({
+        where: { studentId_termId: { studentId: parsed.data.studentId, termId: term.id } },
+        select: { status: true },
+      });
+      if (publishedCard?.status === 'PUBLISHED') {
+        return NextResponse.json({ error: 'Unpublish the report card before changing score publication.' }, { status: 409 });
+      }
+
+      const score = await prisma.score.findUnique({
+        where: { studentId_subjectId_termId: { studentId: parsed.data.studentId, subjectId, termId: term.id } },
+        select: { id: true, caScore: true, examScore: true, totalScore: true },
+      });
+      if (!score) return NextResponse.json({ error: 'Save this student’s score before publishing it.' }, { status: 400 });
+      if (parsed.data.action === 'publish' && (score.caScore == null || score.examScore == null || score.totalScore == null)) {
+        return NextResponse.json({ error: 'Enter both CA and exam scores before publishing.' }, { status: 400 });
+      }
+
+      const updated = await prisma.score.update({
+        where: { id: score.id },
+        data: { isPublished: parsed.data.action === 'publish', publishedAt: parsed.data.action === 'publish' ? new Date() : null },
+        select: { id: true, isPublished: true },
+      });
+      return NextResponse.json({ message: `Score ${parsed.data.action === 'publish' ? 'published' : 'unpublished'}.`, data: updated });
+    } catch (error) {
+      console.error('[teacherServices.setScorePublication]', error);
+      return NextResponse.json({ error: 'Unable to update score publication.' }, { status: 500 });
+    }
   },
 
   async getScoreHistory(req: NextRequest, teacherId: string, subjectId: string, classId: string) {
