@@ -3,7 +3,6 @@
 import { useState, useMemo } from 'react';
 import { useAcademicYearsList } from '@/src/hooks/queries/useAcademic';
 import { Card } from '@/src/components/ui/Card';
-import { DataTable } from '@/src/components/ui/DataTable';
 import { Button } from '@/src/components/ui/Button';
 import { Loader } from '@/src/components/ui/Loader';
 import { Edit2, Trash2, Plus, CheckCircle, X } from 'lucide-react';
@@ -15,9 +14,7 @@ export default function SessionsPage() {
   const [isCreateTermModalOpen, setIsCreateTermModalOpen] = useState(false);
   const [selectedAcademicYearId, setSelectedAcademicYearId] = useState<string | null>(null);
   const { data: yearsData, isLoading } = useAcademicYearsList();
-
   const years = useMemo(() => yearsData || [], [yearsData]);
-  console.log(years)
 
   const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('en-US', {
@@ -52,7 +49,7 @@ export default function SessionsPage() {
         </div>
       ) : years.length > 0 ? (
         <div className="space-y-4">
-          {years.map((year: any) => (
+          {years.map((year) => (
             <Card key={year.id}>
               <div className="flex items-start justify-between">
                 <div className="flex-1">
@@ -79,7 +76,7 @@ export default function SessionsPage() {
                   <div className="mt-4 p-4 bg-gray-50 rounded-lg">
                     <p className="text-sm font-medium text-gray-900 mb-3">Terms</p>
                     <div className="space-y-2">
-                      {year.terms.map((term: any) => (
+                      {year.terms?.map((term) => (
                         <div key={term.id} className="flex items-center justify-between p-2 bg-white rounded border border-gray-200">
                           <div>
                             <p className="text-sm text-black font-bold">{term.period}</p>

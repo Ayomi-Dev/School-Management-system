@@ -17,7 +17,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 
 
-export default function UsersPage() {
+export default function MembersPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -77,8 +77,8 @@ export default function UsersPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">User Management</h1>
-          <p className="text-gray-600 mt-1">Manage all users in the system</p>
+          <h1 className="text-3xl font-bold text-gray-900">Member's Management</h1>
+          <p className="text-gray-600 mt-1">Manage all members of your school</p>
         </div>
         <Button
           variant="primary"
@@ -86,14 +86,14 @@ export default function UsersPage() {
           onClick={() => setIsCreateModalOpen(true)}
         >
           <Plus size={18} />
-          Add User
+          Add Member
         </Button>
       </div>
 
       {/* Filters */}
       <div className="flex items-center gap-3 flex-wrap">
         <Input
-          placeholder="Search users..."
+          placeholder="Search members..."
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);

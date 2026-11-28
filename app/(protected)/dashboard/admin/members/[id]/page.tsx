@@ -115,8 +115,8 @@ export default function UserProfilePage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* ── Back ── */}
-      <button onClick={() => router.back()} className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 transition-colors">
-        <ArrowLeft size={16} />Back to Users
+      <button onClick={() => router.back()} className="flex cursor-pointer items-center gap-2 text-sm text-blue-500 hover:text-gray-800 transition-colors">
+        <ArrowLeft size={16} />Back to members
       </button>
 
       {/* ── Profile header ── */}

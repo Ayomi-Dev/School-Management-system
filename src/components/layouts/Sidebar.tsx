@@ -22,15 +22,15 @@ const adminNavItems: NavItem[] = [
     icon: '📊',
   },
   {
-    label: 'Users',
+    label: 'Members',
     href: '#',
     icon: '👥',
     children: [
-      { label: 'All Users', href: '/dashboard/admin/users', icon: '👤' },
-      { label: 'Students', href: '/dashboard/admin/users?type=STUDENT', icon: '🎓' },
-      { label: 'Teachers', href: '/dashboard/admin/users?type=TEACHER', icon: '👨‍🏫' },
-      { label: 'Parents', href: '/dashboard/admin/users?type=PARENT', icon: '👨‍👩‍👧' },
-      { label: 'Bursar', href: '/dashboard/admin/users?type=BURSAR', icon: '💼' },
+      { label: 'All Members', href: '/dashboard/admin/members', icon: '👤' },
+      { label: 'Students', href: '/dashboard/admin/members?type=STUDENT', icon: '🎓' },
+      { label: 'Teachers', href: '/dashboard/admin/members?type=TEACHER', icon: '👨‍🏫' },
+      { label: 'Parents', href: '/dashboard/admin/members?type=PARENT', icon: '👨‍👩‍👧' },
+      { label: 'Bursar', href: '/dashboard/admin/members?type=BURSAR', icon: '💼' },
     ],
   },
   {
