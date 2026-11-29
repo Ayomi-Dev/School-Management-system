@@ -20,7 +20,7 @@ export default function AcademicReportsPage() {
   const [academicYearId, setAcademicYearId] = useState('');
   const [termId, setTermId] = useState('');
   const [classId, setClassId] = useState('');
-  const [studentToEdit, setStudentToEdit] = useState<AcademicReportStudentRow | null>(null);
+  const [studentToEdit, setStudentToEdit] = useState<AcademicReportRosterRow | AcademicReportStudentRow | null>(null);
   const filters = useMemo(() => ({
     ...(academicYearId ? { academicYearId } : {}),
     ...(termId ? { termId } : {}),
@@ -210,7 +210,14 @@ export default function AcademicReportsPage() {
                 data={report.studentRoster}
                 columns={studentColumns}
                 emptyMessage="No students are enrolled in this class for the selected year."
-                rowActions={(student) => <Button variant="outline" size="sm" className="inline-flex items-center gap-1.5" disabled={selectedTermValue === 'all' || !selectedTermValue} onClick={() => setStudentToEdit(student)}><Pencil size={14} /> Edit scores</Button>}
+                rowActions={(student) => 
+                <Button
+                 variant="outline" 
+                 size="sm" className="inline-flex items-center gap-1.5" 
+                 disabled={selectedTermValue === 'all' || !selectedTermValue} 
+                 onClick={() => setStudentToEdit(student)}>
+                  <Pencil size={14} /> Edit scores
+                </Button>}
               />
             </Card>
           ) : (
