@@ -7,7 +7,7 @@ import { getErrorMessage } from "@/src/utils/error";
 export const bursarKeys = {
   dashboard:       (termId?: string) => ['bursar-dashboard',  termId] as const,
   feeStructures:   (termId: string) => ['fee-structures',    termId] as const,
-  studentStatement:(studentId: string, termId: string) => ['student-statement', studentId, termId] as const,
+  studentStatement:(studentId: string, termId?: string) => ['student-statement', studentId, termId ?? 'all'] as const,
   paymentHistory:  (studentId: string, termId?: string) => ['payment-history', studentId, termId ?? 'all'] as const,
   payments:        (filters?: { termId?: string; search?: string; page?: number }) => ['fee-payments', filters] as const,
   classFeeOverview:(classId: string, termId: string, ayId: string) => ['class-fee-overview', classId, termId, ayId] as const,
@@ -64,7 +64,7 @@ export const useRecordPaymentMutation = (studentId: string, termId: string) => {
   return useMutation({
     mutationFn: (body: RecordPaymentBody) => feeService.recordPayment(body),
     onSuccess: (payment) => {
-      queryClient.invalidateQueries({ queryKey: bursarKeys.studentStatement(studentId, termId) });
+      queryClient.invalidateQueries({ queryKey: ['student-statement', studentId] });
       queryClient.invalidateQueries({ queryKey: bursarKeys.paymentHistory(studentId) });
       queryClient.invalidateQueries({ queryKey: bursarKeys.dashboard(termId) });
       queryClient.invalidateQueries({ queryKey: ['fee-payments'] });
@@ -108,7 +108,7 @@ export const useUpdateFeePaymentMutation = () => {
   });
 };
  
-export const useStudentStatement = (studentId: string, termId: string, enabled = true) => {
+export const useStudentStatement = (studentId: string, termId?: string, enabled = true) => {
   const { error: showError } = useToast()
   return useQuery({
     queryKey: bursarKeys.studentStatement(studentId, termId),
@@ -122,7 +122,7 @@ export const useStudentStatement = (studentId: string, termId: string, enabled =
         throw error;
       }
     },
-    enabled:  enabled && !!studentId && !!termId,
+    enabled:  enabled && !!studentId,
   });
 
 }

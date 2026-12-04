@@ -414,7 +414,7 @@ export const feeServices = {
  // ============================================================
  // QUERIES
  // ============================================================
-  async getStudentFeeStatement(schoolId: string, studentId: string, termId: string) {
+  async getStudentFeeStatement(schoolId: string, studentId: string, termId?: string) {
     const student = await prisma.studentProfile.findFirst({
       where:  { id: studentId, schoolId },
       select: {
@@ -432,25 +432,34 @@ export const feeServices = {
     if (!student) {
       return NextResponse.json({ error: 'Student not found.' }, { status: 404 });
     }
-    const term = await prisma.term.findFirst({
-      where: { id: termId, academicYear: { schoolId } },
-      select: { id: true },
-    });
-    if (!term) {
-      return NextResponse.json({ error: 'Term not found for this school.' }, { status: 404 });
+    if (termId) {
+      const term = await prisma.term.findFirst({
+        where: { id: termId, academicYear: { schoolId } },
+        select: { id: true },
+      });
+      if (!term) {
+        return NextResponse.json({ error: 'Term not found for this school.' }, { status: 404 });
+      }
     }
     const [balances, payments] = await Promise.all([
       prisma.feeBalance.findMany({
         where: {
           studentId,
-          feeStructure: { termId },
+          feeStructure: { ...(termId ? { termId } : { term: { academicYear: { schoolId } } }) },
         },
         include: {
-          feeStructure: { select: { name: true, amount: true, isOptional: true } },
+          feeStructure: {
+            select: {
+              name: true,
+              amount: true,
+              isOptional: true,
+              term: { select: { id: true, period: true, academicYear: { select: { label: true } } } },
+            },
+          },
         },
       }),
       prisma.feePayment.findMany({
-        where: { studentId, termId },
+        where: { studentId, term: { academicYear: { schoolId } }, ...(termId ? { termId } : {}) },
         orderBy: { paymentDate: "desc" },
         include: {
           student: { select: { id: true, firstName: true, lastName: true, studentNumber: true } },
@@ -460,8 +469,8 @@ export const feeServices = {
    ]);
  
    const totalDue = balances.reduce((s, b) => s + b.amountDue, 0);
-   const totalPaid = balances.reduce((s, b) => s + b.amountPaid, 0);
-   const outstanding = totalDue - totalPaid;
+   const totalPaid = payments.reduce((sum, payment) => sum + payment.amount, 0);
+   const outstanding = Math.max(0, totalDue - totalPaid);
  
    return NextResponse.json(
      { data: {

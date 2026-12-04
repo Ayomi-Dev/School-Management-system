@@ -164,6 +164,9 @@ export const reportCardDownloadService = {
         name: card.student.school.name,
         primaryColor: card.student.school.branding?.primaryColor ?? "#1D4ED8",
         footer: card.student.school.branding?.reportCardFooter ?? null,
+        address: card.student.school.address ?? null,
+        phone: card.student.school.phone ?? null,
+        email: card.student.school.email ?? null,
       },
       student: {
         firstName: card.student.firstName,
