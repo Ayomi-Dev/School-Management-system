@@ -180,8 +180,8 @@ export const API_ENDPOINTS = {
   RECORD_PAYMENT: () => `/api/fee/payments`,
  
   /** GET  /bursar/students/:studentId/statement?termId= */
-  GET_STUDENT_STATEMENT: (studentId: string, termId: string) =>
-    `/api/fee/students/${studentId}/statement?termId=${termId}`,
+  GET_STUDENT_STATEMENT: (studentId: string, termId?: string) =>
+    `/api/fee/students/${studentId}/statement${termId ? `?termId=${encodeURIComponent(termId)}` : ''}`,
  
   /** GET  /bursar/students/:studentId/payment-history */
   GET_PAYMENT_HISTORY: (studentId: string) =>

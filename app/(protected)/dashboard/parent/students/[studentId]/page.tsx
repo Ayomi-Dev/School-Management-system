@@ -3,9 +3,11 @@
 import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useStudentSummary } from '@/src/hooks/queries/useParent';
+import { useStudentStatement } from '@/src/hooks/queries/useFees';
 import type { ParentScoreRecord, ParentReportCardSummary } from '@/src/types/parent';
 import { Loader } from '@/src/components/ui/Loader';
 import { ReportCardDownloadButton } from '@/src/components/reportCards/ReportCardDownloadButton';
+import { StudentFeeRecords } from '@/src/components/fees/StudentFeeRecords';
 import {
   ArrowLeft,
   GraduationCap,
@@ -17,6 +19,7 @@ import {
   AlertCircle,
   ChevronDown,
   TrendingUp,
+  CreditCard,
 } from 'lucide-react';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -102,7 +105,7 @@ function TermSelector({
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
 
-type Tab = 'overview' | 'scores' | 'attendance' | 'reportcards';
+type Tab = 'overview' | 'scores' | 'attendance' | 'payments' | 'reportcards';
 
 // ─── Overview tab ─────────────────────────────────────────────────────────────
 
@@ -475,6 +478,7 @@ export default function StudentDetailPage() {
   const [termId, setTermId]       = useState<string | undefined>(undefined);
 
   const { data, isLoading, isError } = useStudentSummary(studentId, true, termId);
+  const paymentStatement = useStudentStatement(studentId, undefined, activeTab === 'payments');
 
   if (isLoading) {
     return (
@@ -499,6 +503,7 @@ export default function StudentDetailPage() {
     { id: 'overview',     label: 'Overview',      icon: <TrendingUp size={15} /> },
     { id: 'scores',       label: 'Scores',        icon: <BarChart2 size={15} />,  count: scores.length },
     { id: 'attendance',   label: 'Attendance',    icon: <Calendar size={15} />  },
+    { id: 'payments',     label: 'Payment Records', icon: <CreditCard size={15} />, count: paymentStatement.data?.payments.length },
     { id: 'reportcards',  label: 'Report Cards',  icon: <FileText size={15} />,   count: reportCards.length },
   ];
 
@@ -578,6 +583,7 @@ export default function StudentDetailPage() {
         )}
         {activeTab === 'scores' && <ScoresTab scores={scores} />}
         {activeTab === 'attendance' && <AttendanceTab attendance={attendance} />}
+        {activeTab === 'payments' && <StudentFeeRecords statement={paymentStatement.data} isLoading={paymentStatement.isLoading} isError={paymentStatement.isError} />}
         {activeTab === 'reportcards' && <ReportCardsTab reportCards={reportCards} />}
       </div>
     </div>

@@ -35,7 +35,12 @@ export interface FeeBalance {
   feeStructureId: string;
   amountDue:     number;
   amountPaid:    number;
-  feeStructure:  { name: string; amount: number; isOptional: boolean };
+  feeStructure:  {
+    name: string;
+    amount: number;
+    isOptional: boolean;
+    term?: { id: string; period: string; academicYear: { label: string } };
+  };
 }
 
 // ─── Fee payment ────────────────────────────────────────────────────────────
@@ -82,6 +87,7 @@ export interface RecordPaymentBody {
 // ─── Student fee statement ──────────────────────────────────────────────────
 
 export interface StudentFeeStatement {
+  student: { id: string; firstName: string; lastName: string; studentNumber: string; currentClass: { id: string; level: string } | null };
   balances:    FeeBalance[];
   payments:    FeePayment[];
   totalDue:    number;

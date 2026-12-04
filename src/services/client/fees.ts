@@ -42,8 +42,8 @@ export const feeService = {
  
   getStudentStatement: async (
     studentId: string,
-    termId: string,
-  ): Promise<StudentFeeStatement & { student: { id: string; firstName: string; lastName: string; studentNumber: string; currentClass: { id: string; level: string } | null } }> => {
+    termId?: string,
+  ): Promise<StudentFeeStatement> => {
     const res = await client.get(
       API_ENDPOINTS.GET_STUDENT_STATEMENT(studentId, termId),
     );
