@@ -313,18 +313,18 @@ export function buildClassNavSections(classId: string): NavSection[] {
           label: 'Students',
           href: `${base}/students/list`,
           icon: '👥',
-          children: [
-            {
-              label: 'Student List',
-              href: `${base}/students/list`,
-              icon: '📋',
-            },
-            {
-              label: 'Student Profiles',
-              href: `#`,
-              icon: '👤',
-            },
-          ],
+          // children: [
+          //   {
+          //     label: 'Student List',
+          //     href: `${base}/students/list`,
+          //     icon: '📋',
+          //   },
+          //   {
+          //     label: 'Student Profiles',
+          //     href: `#`,
+          //     icon: '👤',
+          //   },
+          // ],
         },
         {
           label: 'Attendance',
@@ -341,11 +341,11 @@ export function buildClassNavSections(classId: string): NavSection[] {
               href: `${base}/attendance/history`,
               icon: '📅',
             },
-            {
-              label: 'Attendance Report',
-              href: `${base}/attendance/report`,
-              icon: '📊',
-            },
+            // {
+            //   label: 'Attendance Report',
+            //   href: `${base}/attendance/report`,
+            //   icon: '📊',
+            // },
           ],
         },
         {
@@ -415,11 +415,6 @@ export function buildClassNavSections(classId: string): NavSection[] {
           href: `${base}/lesson-plans`,
           icon: '🗒️',
         },
-        {
-          label: 'Resources',
-          href: `${base}/resources`,
-          icon: '📁',
-        },
       ],
     },
   ];
@@ -437,14 +432,10 @@ export const personalNavSection: NavSection = {
     },
     {
       label: 'My Schedule',
-      href: '/dashboard/teacher/schedule',
+      href: '/dashboard/teacher/timetable',
       icon: '📆',
     },
-    {
-      label: 'Leave Requests',
-      href: '/dashboard/teacher/leave',
-      icon: '🏖️',
-    },
+    
   ],
 };
 

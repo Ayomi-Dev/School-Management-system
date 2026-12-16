@@ -55,7 +55,6 @@ function getInternalBase(req: NextRequest): string {
   const rootUrl = stripSubdomain(req);
   console.log("getInternalBase: Derived root URL:", rootUrl);
   return rootUrl;
-  
 }
 
 export async function resolveSlugToId(
@@ -75,7 +74,6 @@ export async function resolveSlugToId(
   // can fail because the sandbox resolves hosts differently.
   const base = getInternalBase(req);
   
-
   console.log("[middleware] resolving slug via:", `${base}/api/internal/resolve-school?slug=${slug}`);
   const url = `${base}/api/internal/resolve-school?slug=${encodeURIComponent(slug)}`
 
@@ -94,14 +92,12 @@ export async function resolveSlugToId(
     );
 
     if (!res.ok) {
-      console.error("[middleware] resolve-school returned:", res.status);
       return null;
     }
 
     const data = (await res.json()) as { schoolId?: string };
     return data.schoolId ?? null;
   } catch (err) {
-    console.error("[middleware] resolveSlugToId fetch failed:", err);
     return null;
   }
 }

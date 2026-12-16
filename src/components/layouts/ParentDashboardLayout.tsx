@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
   LayoutDashboard,
-  Users,
   Bell,
   LogOut,
   X,
@@ -22,12 +21,7 @@ const NAV = [
     href:  '/dashboard/parent',
     label: 'Dashboard',
     icon:  LayoutDashboard,
-  },
-  {
-    href:  '/dashboard/parent/students',
-    label: 'My Children',
-    icon:  Users,
-  },
+  }
 ] as const;
 
 // ─── Avatar colours — rotate per initial ─────────────────────────────────────

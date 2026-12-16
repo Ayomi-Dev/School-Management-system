@@ -266,18 +266,19 @@ export function TeacherSidebar({
         </div>
 
         {/* Help card */}
-        <div className="shrink-0 p-4 border-t border-gray-100">
+        {/* <div className="shrink-0 p-4 border-t border-gray-100">
           <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
             <p className="text-sm font-medium text-gray-900 mb-1">Need Help?</p>
             <p className="text-xs text-gray-600 mb-3">
               Reach out to admin for support
             </p>
             <button className="w-full px-3 py-2 bg-emerald-600 text-white text-xs
-                               font-medium rounded hover:bg-emerald-700 transition-colors">
+              font-medium rounded hover:bg-emerald-700 transition-colors"
+            >
               Get Support
             </button>
           </div>
-        </div>
+        </div> */}
       </aside>
     </>
   );

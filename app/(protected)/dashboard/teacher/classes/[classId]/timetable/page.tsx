@@ -1,8 +1,9 @@
+import { MyTimetableCard } from '@/src/components/timetable/MyTimetableCard'
 import React from 'react'
 
 const TimeTable = () => {
   return (
-    <div>TimeTable</div>
+    <MyTimetableCard />
   )
 }
 

@@ -30,6 +30,7 @@ function LoginForm() {
   const isParamsTrue = roles.includes(searchParams);
   const router = useRouter();
   const { user, error: authError, setError: setAuthError } = useAuthStore();
+  console.log("user", user)
   const { handleLogin, loginMutation } = useLoginMutation();
 
   const { control, handleSubmit } = useForm<UserLoginInput>({

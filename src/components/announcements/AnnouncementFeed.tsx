@@ -14,7 +14,7 @@ function formatDate(value: string | null) {
 export function AnnouncementFeed() {
   const { data = [], isLoading, isError } = useDashboardAnnouncements();
   const [selected, setSelected] = useState<AnnouncementItem | null>(null);
-  if(!data) return null
+  if(!data) return null  
 
   return (
     <>

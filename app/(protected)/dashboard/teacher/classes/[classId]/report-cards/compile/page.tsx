@@ -143,7 +143,6 @@ export default function CompileReportCardsPage() {
   const compiled = data?.data.compiled ?? [];
   const pending = data?.data.pending ?? [];
   const meta = data?.data.meta;
-  console.log("compiled:", compiled, "pending:", pending, "meta:", meta)
 
   if (isLoading) {
     return (
